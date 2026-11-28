@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Discover Skills')}"></head>
+<body>
+<div class="ss-app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <div class="ss-main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar('Discover Skills')}"></header>
+        <main class="ss-content">
+            <!-- Search & Filters -->
+            <div class="ss-card mb-4">
+                <form th:action="@{/discover}" method="get" class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label small text-secondary">Search Skill, Peer, or Category</label>
+                        <input type="text" name="q" class="form-control ss-input" placeholder="Python, UI/UX, Ananya..." th:value="${q}"/>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small text-secondary">Category</label>
+                        <select name="categoryId" class="form-select ss-input">
+                            <option value="">All Categories</option>
+                            <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"
+                                    th:selected="${selectedCategoryId != null and selectedCategoryId == cat.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small text-secondary">Proficiency</label>
+                        <select name="proficiency" class="form-select ss-input">
+                            <option value="">Any Level</option>
+                            <option th:each="p : ${proficiencies}" th:value="${p}" th:text="${p.label}"
+                                    th:selected="${selectedProficiency != null and selectedProficiency == p}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small text-secondary">Location</label>
+                        <input type="text" name="location" class="form-control ss-input" placeholder="City..." th:value="${selectedLocation}"/>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small text-secondary">Sort By</label>
+                        <select name="sort" class="form-select ss-input">
+                            <option value="best_match" th:selected="${selectedSort == 'best_match'}">Best Match</option>
+                            <option value="highest_rated" th:selected="${selectedSort == 'highest_rated'}">Highest Rated</option>
+                            <option value="most_experienced" th:selected="${selectedSort == 'most_experienced'}">Most Experienced</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1 d-grid">
+                        <button type="submit" class="btn btn-ss-primary">Filter</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${#lists.isEmpty(matches)}" class="ss-card text-center py-5">
+                <i class="bi bi-search fs-1 text-secondary mb-2 d-block"></i>
+                <h3 class="h6 fw-bold">No matching peers found</h3>
+                <p class="text-secondary small mb-3">Try clearing your filters or adding more teaching and learning skills to your profile.</p>
+                <a th:href="@{/discover}" class="btn btn-ss-ghost btn-sm">Reset Filters</a>
+            </div>
+
+            <!-- Peer Cards Grid -->
+            <div class="row g-4" th:unless="${#lists.isEmpty(matches)}">
+                <div class="col-md-6 col-xl-4" th:each="m : ${matches}">
+                    <div class="ss-card ss-card-hover h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-3 overflow-hidden">
+                                <img th:if="${m.user.avatarUrl != null and !m.user.avatarUrl.isBlank()}"
+                                     th:src="${m.user.avatarUrl}" alt="Avatar" class="ss-avatar"/>
+                                <span th:unless="${m.user.avatarUrl != null and !m.user.avatarUrl.isBlank()}"
+                                      class="ss-avatar" th:text="${m.user.initials}">SS</span>
+                                <div class="overflow-hidden">
+                                    <h3 class="h6 fw-bold mb-0 text-truncate" th:text="${m.user.fullName}">Peer Name</h3>
+                                    <div class="small text-secondary text-truncate">
+                                        <i class="bi bi-geo-alt me-1"></i><span th:text="${m.user.location}">Location</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="ss-badge flex-shrink-0"
+                                  th:classappend="${m.mutualMatch ? 'ss-status-completed' : (m.oneWayMatch ? 'ss-status-accepted' : 'ss-status-cancelled')}"
+                                  th:text="${m.matchScore + '% Match'}">92% Match</span>
+                        </div>
+
+                        <p class="small text-secondary mb-3"
+                           th:text="${(m.user.bio != null and !m.user.bio.isBlank()) ? #strings.abbreviate(m.user.bio, 110) : 'Ready to exchange skills on SkillSwap.'}">
+                        </p>
+
+                        <!-- Match Explanation -->
+                        <div class="p-2 px-3 rounded-3 mb-3 small"
+                             style="background: rgba(255, 90, 121, 0.08); border: 1px solid rgba(255, 90, 121, 0.2);">
+                            <div class="fw-semibold mb-1" style="color: var(--ss-accent-coral); font-size: 0.76rem;">
+                                <i class="bi bi-stars me-1"></i><span th:text="${m.matchTypeLabel}">Mutual Match</span>
+                            </div>
+                            <div class="text-secondary" style="font-size: 0.78rem;" th:text="${m.explanation}">Explanation</div>
+                        </div>
+
+                        <!-- Can Teach -->
+                        <div class="mb-2">
+                            <div class="text-secondary mb-1" style="font-size: 0.73rem;">CAN TEACH</div>
+                            <div class="d-flex flex-wrap gap-1">
+                                <span th:each="us : ${m.teachSkills}" class="ss-skill-tag-teach" th:text="${us.skill.name}">Python</span>
+                                <span th:if="${#lists.isEmpty(m.teachSkills)}" class="text-muted small">None listed</span>
+                            </div>
+                        </div>
+
+                        <!-- Wants to Learn -->
+                        <div class="mb-3">
+                            <div class="text-secondary mb-1" style="font-size: 0.73rem;">WANTS TO LEARN</div>
+                            <div class="d-flex flex-wrap gap-1">
+                                <span th:each="us : ${m.learnSkills}" class="ss-skill-tag-learn" th:text="${us.skill.name}">UI/UX</span>
+                                <span th:if="${#lists.isEmpty(m.learnSkills)}" class="text-muted small">None listed</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center"
+                             style="border-color: var(--ss-border-subtle) !important;">
+                            <div class="small text-secondary">
+                                <i class="bi bi-star-fill text-warning me-1"></i>
+                                <span th:text="${m.averageRating > 0 ? m.averageRating : 'New'}">4.9</span>
+                                <span class="mx-1">&middot;</span>
+                                <span th:text="${m.completedExchangesCount + ' swaps'}">2 swaps</span>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a th:href="@{/users/{id}(id=${m.user.id})}" class="btn btn-ss-ghost btn-sm">View Profile</a>
+                                <a th:href="@{/requests/new(receiverId=${m.user.id})}" class="btn btn-ss-primary btn-sm">Connect</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

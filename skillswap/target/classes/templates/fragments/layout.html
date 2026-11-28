@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${title != null ? title + ' — SkillSwap' : 'SkillSwap'}">SkillSwap</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/design-system.css}"/>
+</head>
+<body>
+<div th:fragment="scripts">
+    <div id="ssMobileBackdrop" class="d-none position-fixed top-0 start-0 w-100 h-100 bg-black bg-opacity-50" style="z-index: 1035;"></div>
+    <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/js/app.js}"></script>
+</div>
+</body>
+</html>

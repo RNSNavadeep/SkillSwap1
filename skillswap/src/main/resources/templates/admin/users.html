@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('User Management')}"></head>
+<body>
+<div class="ss-app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <div class="ss-main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar('User Management')}"></header>
+        <main class="ss-content">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <div class="ss-card mb-4">
+                <form th:action="@{/admin/users}" method="get" class="row g-2 align-items-center">
+                    <div class="col-md-9">
+                        <input type="text" name="q" class="form-control ss-input"
+                               placeholder="Search by name, email, college, or location..." th:value="${q}"/>
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-ss-primary flex-grow-1">Search</button>
+                        <a th:href="@{/admin/users}" class="btn btn-ss-ghost">Reset</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="ss-card p-0 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table ss-table">
+                        <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>College / Org</th>
+                            <th>Location</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="u : ${users}">
+                            <td>
+                                <div class="fw-semibold" th:text="${u.fullName}">Name</div>
+                                <div class="small text-secondary" th:text="${u.email}">email</div>
+                            </td>
+                            <td class="small text-secondary" th:text="${u.collegeOrOrganization}">College</td>
+                            <td class="small text-secondary" th:text="${u.location}">Location</td>
+                            <td><span class="ss-badge ss-status-accepted" th:text="${u.role.name()}">ROLE_USER</span></td>
+                            <td>
+                                <span class="ss-badge"
+                                      th:classappend="${u.active ? 'ss-status-completed' : 'ss-status-rejected'}"
+                                      th:text="${u.active ? 'Active' : 'Deactivated'}">Active</span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a th:href="@{/admin/users/{id}(id=${u.id})}" class="btn btn-ss-ghost btn-sm">Details</a>
+                                    <form th:action="@{/admin/users/{id}/toggle-status(id=${u.id})}" method="post" class="m-0">
+                                        <button type="submit" class="btn btn-sm"
+                                                th:classappend="${u.active ? 'btn-ss-ghost text-danger' : 'btn-ss-primary'}"
+                                                th:text="${u.active ? 'Deactivate' : 'Activate'}">Toggle</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

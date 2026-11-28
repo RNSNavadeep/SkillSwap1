@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Exchange Management')}"></head>
+<body>
+<div class="ss-app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <div class="ss-main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar('Exchange Management')}"></header>
+        <main class="ss-content">
+            <!-- Status Filter Bar -->
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <a th:href="@{/admin/exchanges}" class="btn btn-sm"
+                   th:classappend="${selectedStatus == null ? 'btn-ss-primary' : 'btn-ss-ghost'}">All Requests</a>
+                <a th:each="s : ${statuses}" th:href="@{/admin/exchanges(status=${s})}"
+                   class="btn btn-sm"
+                   th:classappend="${selectedStatus == s ? 'btn-ss-primary' : 'btn-ss-ghost'}"
+                   th:text="${s.label}">Status</a>
+            </div>
+
+            <!-- Requests Table -->
+            <div class="ss-card p-0 overflow-hidden mb-4">
+                <div class="p-3 border-bottom" style="border-color: var(--ss-border-subtle) !important;">
+                    <h2 class="h6 fw-bold mb-0">Exchange Requests (<span th:text="${requests.size()}">0</span>)</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table ss-table small">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Sender</th>
+                            <th>Receiver</th>
+                            <th>Offered &harr; Requested</th>
+                            <th>Status</th>
+                            <th class="text-end">Details</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${requests}">
+                            <td th:text="${'#' + r.id}">#1</td>
+                            <td th:text="${r.sender.fullName}">Sender</td>
+                            <td th:text="${r.receiver.fullName}">Receiver</td>
+                            <td th:text="${r.offeredSkill.skill.name + ' ↔ ' + r.requestedSkill.skill.name}">Swap</td>
+                            <td>
+                                <span class="ss-badge" th:classappend="${'ss-status-' + r.status.name().toLowerCase()}"
+                                      th:text="${r.status.label}">Pending</span>
+                            </td>
+                            <td class="text-end">
+                                <a th:href="@{/requests/{id}(id=${r.id})}" class="btn btn-ss-ghost btn-sm">View</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Active & Completed Exchanges Monitoring -->
+            <div class="ss-card p-0 overflow-hidden">
+                <div class="p-3 border-bottom" style="border-color: var(--ss-border-subtle) !important;">
+                    <h2 class="h6 fw-bold mb-0">Monitored Exchanges (<span th:text="${exchanges.size()}">0</span>)</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table ss-table small">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Participants</th>
+                            <th>Skills</th>
+                            <th>Progress</th>
+                            <th>Confirmations</th>
+                            <th>Status</th>
+                            <th class="text-end">Details</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ex : ${exchanges}">
+                            <td th:text="${'#' + ex.id}">#1</td>
+                            <td th:text="${ex.initiator.fullName + ' & ' + ex.partner.fullName}">Users</td>
+                            <td th:text="${ex.initiatorTeachSkillName + ' ↔ ' + ex.partnerTeachSkillName}">Skills</td>
+                            <td th:text="${ex.progressPercent + '%'}">50%</td>
+                            <td th:text="${((ex.initiatorConfirmed ? 1 : 0) + (ex.partnerConfirmed ? 1 : 0)) + ' / 2'}">0 / 2</td>
+                            <td>
+                                <span class="ss-badge"
+                                      th:classappend="${ex.status.name() == 'COMPLETED' ? 'ss-status-completed' : (ex.status.name() == 'IN_PROGRESS' ? 'ss-status-in-progress' : 'ss-status-accepted')}"
+                                      th:text="${ex.status.label}">Status</span>
+                            </td>
+                            <td class="text-end">
+                                <a th:href="@{/exchanges/{id}(id=${ex.id})}" class="btn btn-ss-ghost btn-sm">Inspect</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

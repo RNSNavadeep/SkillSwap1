@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<div class="ss-app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <div class="ss-main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar('Admin Dashboard')}"></header>
+        <main class="ss-content">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <!-- 6 Platform KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="ss-card ss-stat-card">
+                        <span class="ss-stat-label">Total Users</span>
+                        <span class="ss-stat-value" th:text="${totalUsers}">0</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="ss-card ss-stat-card">
+                        <span class="ss-stat-label">Active Users</span>
+                        <span class="ss-stat-value" style="color: var(--ss-accent-green);" th:text="${activeUsers}">0</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="ss-card ss-stat-card">
+                        <span class="ss-stat-label">Total Skills</span>
+                        <span class="ss-stat-value" th:text="${totalSkills}">0</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="ss-card ss-stat-card">
+                        <span class="ss-stat-label">Exchange Requests</span>
+                        <span class="ss-stat-value" th:text="${totalRequests}">0</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="ss-card ss-stat-card">
+                        <span class="ss-stat-label">Active Exchanges</span>
+                        <span class="ss-stat-value" style="color: var(--ss-accent-teal);" th:text="${activeExchanges}">0</span>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="ss-card ss-stat-card">
+                        <span class="ss-stat-label">Completed</span>
+                        <span class="ss-stat-value" style="color: var(--ss-accent-coral);" th:text="${completedExchanges}">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Admin Navigation -->
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <a th:href="@{/admin/users}" class="btn btn-ss-primary btn-sm"><i class="bi bi-people me-1"></i>Manage Users</a>
+                <a th:href="@{/admin/skills}" class="btn btn-ss-ghost btn-sm"><i class="bi bi-tags me-1"></i>Manage Skills &amp; Categories</a>
+                <a th:href="@{/admin/exchanges}" class="btn btn-ss-ghost btn-sm"><i class="bi bi-diagram-3 me-1"></i>Monitor Exchanges</a>
+                <a th:href="@{/admin/reports}" class="btn btn-ss-ghost btn-sm"><i class="bi bi-bar-chart-line me-1"></i>View Reports</a>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="ss-card h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h6 fw-bold mb-0">Recent Users</h2>
+                            <a th:href="@{/admin/users}" class="small">View all</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table ss-table small">
+                                <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="u : ${recentUsers}">
+                                    <td>
+                                        <a th:href="@{/admin/users/{id}(id=${u.id})}" class="text-white fw-semibold" th:text="${u.fullName}">Name</a>
+                                        <div class="text-secondary" style="font-size: 0.72rem;" th:text="${u.email}">email</div>
+                                    </td>
+                                    <td th:text="${u.role.name()}">ROLE_USER</td>
+                                    <td>
+                                        <span class="ss-badge" th:classappend="${u.active ? 'ss-status-completed' : 'ss-status-rejected'}"
+                                              th:text="${u.active ? 'Active' : 'Inactive'}">Active</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="ss-card h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h6 fw-bold mb-0">Recent Exchanges</h2>
+                            <a th:href="@{/admin/exchanges}" class="small">View all</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table ss-table small">
+                                <thead>
+                                <tr>
+                                    <th>Participants</th>
+                                    <th>Skills</th>
+                                    <th>Status</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="ex : ${recentExchanges}">
+                                    <td th:text="${ex.initiator.fullName + ' & ' + ex.partner.fullName}">Peers</td>
+                                    <td th:text="${ex.initiatorTeachSkillName + ' ↔ ' + ex.partnerTeachSkillName}">Skills</td>
+                                    <td>
+                                        <span class="ss-badge"
+                                              th:classappend="${ex.status.name() == 'COMPLETED' ? 'ss-status-completed' : (ex.status.name() == 'IN_PROGRESS' ? 'ss-status-in-progress' : 'ss-status-accepted')}"
+                                              th:text="${ex.status.label}">Status</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

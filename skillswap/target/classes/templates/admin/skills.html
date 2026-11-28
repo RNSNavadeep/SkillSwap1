@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Skill Management')}"></head>
+<body>
+<div class="ss-app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <div class="ss-main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar('Skill Management')}"></header>
+        <main class="ss-content">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <div class="row g-4 mb-4">
+                <!-- Add Category -->
+                <div class="col-lg-5">
+                    <div class="ss-card h-100">
+                        <h2 class="h6 fw-bold mb-3">Create Skill Category</h2>
+                        <form th:action="@{/admin/categories}" th:object="${categoryForm}" method="post" class="d-flex flex-column gap-3">
+                            <div>
+                                <label for="name" class="form-label small text-secondary">Category Name *</label>
+                                <input type="text" id="name" th:field="*{name}" class="form-control ss-input" placeholder="e.g. Cloud & DevOps"/>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                            </div>
+                            <div>
+                                <label for="description" class="form-label small text-secondary">Description</label>
+                                <input type="text" id="description" th:field="*{description}" class="form-control ss-input" placeholder="Short description..."/>
+                            </div>
+                            <button type="submit" class="btn btn-ss-primary btn-sm align-self-start">Add Category</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Categories List -->
+                <div class="col-lg-7">
+                    <div class="ss-card h-100">
+                        <h2 class="h6 fw-bold mb-3">Available Categories (<span th:text="${categories.size()}">0</span>)</h2>
+                        <div class="table-responsive">
+                            <table class="table ss-table small">
+                                <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="c : ${categories}">
+                                    <td>
+                                        <div class="fw-semibold" th:text="${c.name}">Category</div>
+                                        <div class="text-secondary" style="font-size: 0.74rem;" th:text="${c.description}">Desc</div>
+                                    </td>
+                                    <td>
+                                        <span class="ss-badge" th:classappend="${c.active ? 'ss-status-completed' : 'ss-status-cancelled'}"
+                                              th:text="${c.active ? 'Active' : 'Hidden'}">Active</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <form th:action="@{/admin/categories/{id}/toggle(id=${c.id})}" method="post" class="m-0">
+                                            <button type="submit" class="btn btn-ss-ghost btn-sm"
+                                                    th:text="${c.active ? 'Disable' : 'Enable'}">Toggle</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Skill Listings -->
+            <div class="ss-card p-0 overflow-hidden">
+                <div class="p-3 border-bottom" style="border-color: var(--ss-border-subtle) !important;">
+                    <h2 class="h6 fw-bold mb-0">All Registered User Skills (<span th:text="${userSkills.size()}">0</span>)</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table ss-table small">
+                        <thead>
+                        <tr>
+                            <th>Skill</th>
+                            <th>Category</th>
+                            <th>User</th>
+                            <th>Type</th>
+                            <th>Proficiency</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="us : ${userSkills}">
+                            <td class="fw-semibold" th:text="${us.skill.name}">Python</td>
+                            <td class="text-secondary" th:text="${us.skill.category.name}">Category</td>
+                            <td th:text="${us.user.fullName}">User</td>
+                            <td>
+                                <span th:class="${us.skillType.name() == 'TEACH' ? 'ss-skill-tag-teach' : 'ss-skill-tag-learn'}"
+                                      th:text="${us.skillType.name()}">TEACH</span>
+                            </td>
+                            <td th:text="${us.proficiencyLevel.label}">Expert</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

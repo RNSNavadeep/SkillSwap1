@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Received Requests')}"></head>
+<body>
+<div class="ss-app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <div class="ss-main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar('Exchange Requests')}"></header>
+        <main class="ss-content">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <div class="d-flex gap-2 mb-4">
+                <a th:href="@{/requests/received}" class="btn btn-ss-primary btn-sm">Received Requests</a>
+                <a th:href="@{/requests/sent}" class="btn btn-ss-ghost btn-sm">Sent Requests</a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(requests)}" class="ss-card text-center py-5">
+                <i class="bi bi-inbox fs-1 text-secondary d-block mb-2"></i>
+                <h3 class="h6 fw-bold">No received requests yet</h3>
+                <p class="text-secondary small mb-0">When peers request a skill swap with you, they will appear here.</p>
+            </div>
+
+            <div class="d-flex flex-column gap-3" th:unless="${#lists.isEmpty(requests)}">
+                <div class="ss-card" th:each="req : ${requests}">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="ss-avatar" th:text="${req.sender.initials}">SS</span>
+                            <div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <a th:href="@{/users/{id}(id=${req.sender.id})}" class="fw-bold text-white" th:text="${req.sender.fullName}">Sender</a>
+                                    <span class="ss-badge"
+                                          th:classappend="${'ss-status-' + req.status.name().toLowerCase()}"
+                                          th:text="${req.status.label}">Pending</span>
+                                </div>
+                                <div class="small text-secondary mt-1">
+                                    Offers <span class="ss-skill-tag-teach" th:text="${req.offeredSkill.skill.name}">Video Editing</span>
+                                    for your <span class="ss-skill-tag-learn" th:text="${req.requestedSkill.skill.name}">Java</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="small text-secondary" th:text="${#temporals.format(req.createdAt, 'dd MMM yyyy, HH:mm')}">Date</div>
+                    </div>
+
+                    <p class="small text-secondary mt-3 mb-3 p-3 rounded-3"
+                       style="background: rgba(255,255,255,0.03); border: 1px solid var(--ss-border-subtle);"
+                       th:text="${req.message}">Message</p>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <a th:href="@{/requests/{id}(id=${req.id})}" class="btn btn-ss-ghost btn-sm">View Details</a>
+                        <div class="d-flex gap-2" th:if="${req.status.name() == 'PENDING'}">
+                            <form th:action="@{/requests/{id}/reject(id=${req.id})}" method="post" class="m-0">
+                                <button type="submit" class="btn btn-ss-ghost btn-sm text-danger">Reject</button>
+                            </form>
+                            <form th:action="@{/requests/{id}/accept(id=${req.id})}" method="post" class="m-0">
+                                <button type="submit" class="btn btn-ss-primary btn-sm">Accept &amp; Start Swap</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

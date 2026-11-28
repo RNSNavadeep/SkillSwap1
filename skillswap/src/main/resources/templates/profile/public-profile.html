@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${profileUser.fullName})}"></head>
+<body>
+<div class="ss-app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <div class="ss-main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar(${profileUser.fullName})}"></header>
+        <main class="ss-content">
+            <div class="mb-3">
+                <a th:href="@{/discover}" class="btn btn-ss-ghost btn-sm"><i class="bi bi-arrow-left me-1"></i> Back to Discover</a>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="ss-card text-center">
+                        <div class="mb-3 d-flex justify-content-center">
+                            <img th:if="${profileUser.avatarUrl != null and !profileUser.avatarUrl.isBlank()}"
+                                 th:src="${profileUser.avatarUrl}" alt="Avatar" class="ss-avatar ss-avatar-lg"/>
+                            <span th:unless="${profileUser.avatarUrl != null and !profileUser.avatarUrl.isBlank()}"
+                                  class="ss-avatar ss-avatar-lg" th:text="${profileUser.initials}">SS</span>
+                        </div>
+                        <h2 class="h5 fw-bold mb-1" th:text="${profileUser.fullName}">Name</h2>
+                        <div class="small text-secondary mb-1">
+                            <i class="bi bi-building me-1"></i>
+                            <span th:text="${profileUser.collegeOrOrganization}">College</span>
+                        </div>
+                        <div class="small text-secondary mb-3">
+                            <i class="bi bi-geo-alt me-1"></i>
+                            <span th:text="${profileUser.location}">Location</span>
+                        </div>
+
+                        <div class="ss-divider"></div>
+
+                        <div class="row g-2 text-center my-2">
+                            <div class="col-4">
+                                <div class="fw-bold fs-5" th:text="${completedCount}">0</div>
+                                <div class="text-secondary" style="font-size: 0.72rem;">Completed</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="fw-bold fs-5">
+                                    <span th:text="${averageRating > 0 ? averageRating : '—'}">—</span>
+                                    <i class="bi bi-star-fill text-warning small" th:if="${averageRating > 0}"></i>
+                                </div>
+                                <div class="text-secondary" style="font-size: 0.72rem;" th:text="${reviewCount + ' Reviews'}">0 Reviews</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="fw-bold fs-5" th:text="${teachSkills.size() + learnSkills.size()}">0</div>
+                                <div class="text-secondary" style="font-size: 0.72rem;">Skills</div>
+                            </div>
+                        </div>
+
+                        <div class="ss-divider"></div>
+
+                        <div class="text-secondary small mb-3">
+                            Member since <span th:text="${#temporals.format(profileUser.createdAt, 'MMM yyyy')}">Nov 2026</span>
+                        </div>
+
+                        <a th:href="@{/requests/new(receiverId=${profileUser.id})}" class="btn btn-ss-primary w-100">
+                            <i class="bi bi-send me-1"></i> Send Exchange Request
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-lg-8 d-flex flex-column gap-4">
+                    <div class="ss-card">
+                        <h3 class="h6 fw-bold mb-2">About</h3>
+                        <p class="text-secondary mb-0"
+                           th:text="${(profileUser.bio != null and !profileUser.bio.isBlank()) ? profileUser.bio : 'No bio provided yet.'}">
+                        </p>
+                    </div>
+
+                    <div class="ss-card">
+                        <h3 class="h6 fw-bold mb-3"><i class="bi bi-mortarboard me-2" style="color: var(--ss-accent-teal);"></i>Can Teach</h3>
+                        <div th:if="${#lists.isEmpty(teachSkills)}" class="text-secondary small">No teaching skills listed.</div>
+                        <div class="row g-3" th:unless="${#lists.isEmpty(teachSkills)}">
+                            <div class="col-md-6" th:each="us : ${teachSkills}">
+                                <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.03); border: 1px solid var(--ss-border-subtle);">
+                                    <div class="d-flex justify-content-between align-items-start mb-1">
+                                        <span class="fw-semibold" th:text="${us.skill.name}">Skill</span>
+                                        <span class="ss-skill-tag-teach" th:text="${us.proficiencyLevel.label}">Level</span>
+                                    </div>
+                                    <div class="text-secondary small mb-1" th:text="${us.skill.category.name}">Category</div>
+                                    <div class="text-secondary small" th:text="${us.descriptionOrGoal}">Description</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ss-card">
+                        <h3 class="h6 fw-bold mb-3"><i class="bi bi-book me-2" style="color: var(--ss-accent-blue);"></i>Wants to Learn</h3>
+                        <div th:if="${#lists.isEmpty(learnSkills)}" class="text-secondary small">No learning interests listed.</div>
+                        <div class="row g-3" th:unless="${#lists.isEmpty(learnSkills)}">
+                            <div class="col-md-6" th:each="us : ${learnSkills}">
+                                <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.03); border: 1px solid var(--ss-border-subtle);">
+                                    <div class="d-flex justify-content-between align-items-start mb-1">
+                                        <span class="fw-semibold" th:text="${us.skill.name}">Skill</span>
+                                        <span class="ss-skill-tag-learn" th:text="${us.proficiencyLevel.label}">Level</span>
+                                    </div>
+                                    <div class="text-secondary small mb-1" th:text="${us.skill.category.name}">Category</div>
+                                    <div class="text-secondary small" th:text="${us.descriptionOrGoal}">Goal</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ss-card">
+                        <h3 class="h6 fw-bold mb-3">Reviews</h3>
+                        <div th:if="${#lists.isEmpty(recentReviews)}" class="text-secondary small">No reviews yet.</div>
+                        <div class="d-flex flex-column gap-3" th:unless="${#lists.isEmpty(recentReviews)}">
+                            <div th:each="rev : ${recentReviews}" class="p-3 rounded-3" style="background: rgba(255,255,255,0.03); border: 1px solid var(--ss-border-subtle);">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <strong class="small" th:text="${rev.reviewer.fullName}">Reviewer</strong>
+                                    <span class="text-warning small fw-semibold"><i class="bi bi-star-fill"></i> <span th:text="${rev.rating + '/5'}">5/5</span></span>
+                                </div>
+                                <p class="text-secondary small mb-1" th:text="${rev.comment}">Comment</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

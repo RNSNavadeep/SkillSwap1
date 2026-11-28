@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Send Exchange Request')}"></head>
+<body>
+<div class="ss-app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <div class="ss-main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar('Send Exchange Request')}"></header>
+        <main class="ss-content">
+            <div class="ss-card mx-auto" style="max-width: 680px;">
+                <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom" style="border-color: var(--ss-border-subtle) !important;">
+                    <span class="ss-avatar" th:text="${receiver.initials}">SS</span>
+                    <div>
+                        <h2 class="h5 fw-bold mb-0" th:text="${'Swap Skills with ' + receiver.fullName}">Swap Skills</h2>
+                        <div class="small text-secondary" th:text="${receiver.collegeOrOrganization + ' · ' + receiver.location}">Info</div>
+                    </div>
+                </div>
+
+                <div th:if="${requestError}" class="alert border-0 py-2 px-3 small" style="background: var(--ss-accent-red-soft); color: #fca5a5;">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    <span th:text="${requestError}">Error</span>
+                </div>
+
+                <div th:if="${#lists.isEmpty(myTeachSkills) or #lists.isEmpty(theirTeachSkills)}"
+                     class="alert border-0 py-3 px-3 small" style="background: var(--ss-accent-amber-soft); color: var(--ss-accent-amber);">
+                    <i class="bi bi-info-circle me-1"></i>
+                    <span th:if="${#lists.isEmpty(myTeachSkills)}">You need at least one teaching skill in <a th:href="@{/skills/new(type='TEACH')}" class="text-white text-decoration-underline">My Skills</a> before sending a request.</span>
+                    <span th:if="${!#lists.isEmpty(myTeachSkills) and #lists.isEmpty(theirTeachSkills)}">This peer has not listed any teaching skills yet.</span>
+                </div>
+
+                <form th:action="@{/requests}" th:object="${requestForm}" method="post" class="d-flex flex-column gap-3"
+                      th:unless="${#lists.isEmpty(myTeachSkills) or #lists.isEmpty(theirTeachSkills)}">
+                    <input type="hidden" th:field="*{receiverId}"/>
+
+                    <div>
+                        <label for="offeredSkillId" class="form-label small text-secondary">Skill You Will Teach *</label>
+                        <select id="offeredSkillId" th:field="*{offeredSkillId}" class="form-select ss-input">
+                            <option value="">Select a skill you can teach...</option>
+                            <option th:each="us : ${myTeachSkills}" th:value="${us.id}"
+                                    th:text="${us.skill.name + ' (' + us.proficiencyLevel.label + ')'}">Python</option>
+                        </select>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('offeredSkillId')}" th:errors="*{offeredSkillId}"></div>
+                    </div>
+
+                    <div>
+                        <label for="requestedSkillId" class="form-label small text-secondary"
+                               th:text="${'Skill You Want to Learn from ' + receiver.fullName + ' *'}">Skill You Want to Learn *</label>
+                        <select id="requestedSkillId" th:field="*{requestedSkillId}" class="form-select ss-input">
+                            <option value="">Select a skill they can teach...</option>
+                            <option th:each="us : ${theirTeachSkills}" th:value="${us.id}"
+                                    th:text="${us.skill.name + ' (' + us.proficiencyLevel.label + ')'}">UI/UX Design</option>
+                        </select>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('requestedSkillId')}" th:errors="*{requestedSkillId}"></div>
+                    </div>
+
+                    <div>
+                        <label for="message" class="form-label small text-secondary">Personalized Message *</label>
+                        <textarea id="message" th:field="*{message}" rows="4" class="form-control ss-input"
+                                  placeholder="Introduce yourself, propose a schedule, and describe what you'd like to focus on..."></textarea>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('message')}" th:errors="*{message}"></div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-2">
+                        <a th:href="@{/users/{id}(id=${receiver.id})}" class="btn btn-ss-ghost">Cancel</a>
+                        <button type="submit" class="btn btn-ss-primary">
+                            <i class="bi bi-send me-1"></i> Send Request
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

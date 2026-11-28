@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<aside th:fragment="sidebar" id="ssSidebar" class="ss-sidebar">
+    <!-- 1. Branding Header -->
+    <div class="ss-sidebar-brand">
+        <a th:href="@{/dashboard}" class="ss-brand-link text-decoration-none">
+            <span class="ss-brand-logo"><i class="bi bi-arrow-left-right"></i></span>
+            <span class="ss-brand-text">
+                <span class="ss-brand-name">SkillSwap</span>
+                <span class="ss-brand-subtitle">Exchange Knowledge</span>
+            </span>
+        </a>
+        <button id="ssSidebarToggle" type="button" class="btn btn-sm text-secondary border-0 p-1 d-none d-lg-inline-flex" title="Toggle Sidebar">
+            <i class="bi bi-layout-sidebar"></i>
+        </button>
+    </div>
+
+    <!-- Scrollable Navigation Area -->
+    <div class="ss-sidebar-scroll">
+        <!-- 2. Overview -->
+        <div class="ss-nav-group">
+            <button type="button" class="ss-nav-group-toggle" data-ss-group-toggle="navGroupOverview">
+                <span>Overview</span>
+                <i class="bi bi-chevron-down ss-chevron"></i>
+            </button>
+            <div id="navGroupOverview">
+                <a th:href="@{/dashboard}" class="ss-nav-item"
+                   th:classappend="${currentUri == '/dashboard' ? 'active' : ''}">
+                    <i class="bi bi-grid-1x2"></i>
+                    <span class="ss-nav-label">Dashboard</span>
+                </a>
+                <a th:href="@{/discover}" class="ss-nav-item"
+                   th:classappend="${currentUri != null and currentUri.startsWith('/discover') ? 'active' : ''}">
+                    <i class="bi bi-compass"></i>
+                    <span class="ss-nav-label">Discover Skills</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 3. Exchanges -->
+        <div class="ss-nav-group">
+            <button type="button" class="ss-nav-group-toggle" data-ss-group-toggle="navGroupExchanges">
+                <span>Exchanges</span>
+                <i class="bi bi-chevron-down ss-chevron"></i>
+            </button>
+            <div id="navGroupExchanges">
+                <a th:href="@{/exchanges}" class="ss-nav-item"
+                   th:classappend="${currentUri == '/exchanges' and activeTab == null ? 'active' : ''}">
+                    <i class="bi bi-arrow-repeat"></i>
+                    <span class="ss-nav-label">My Exchanges</span>
+                </a>
+                <a th:href="@{/exchanges(tab='pending')}" class="ss-nav-item ss-nav-item-nested"
+                   th:classappend="${activeTab == 'pending' ? 'active' : ''}">
+                    <i class="bi bi-folder"></i>
+                    <span class="ss-nav-label">Pending requests</span>
+                    <span class="ss-nav-count" th:text="${navCounts.pendingRequestsCount}">0</span>
+                </a>
+                <a th:href="@{/exchanges(tab='active')}" class="ss-nav-item ss-nav-item-nested"
+                   th:classappend="${activeTab == 'active' ? 'active' : ''}">
+                    <i class="bi bi-activity"></i>
+                    <span class="ss-nav-label">Active</span>
+                    <span class="ss-nav-count" th:text="${navCounts.activeExchangesCount}">0</span>
+                </a>
+                <a th:href="@{/exchanges(tab='awaiting')}" class="ss-nav-item ss-nav-item-nested"
+                   th:classappend="${activeTab == 'awaiting' ? 'active' : ''}">
+                    <i class="bi bi-check2"></i>
+                    <span class="ss-nav-label">Awaiting confirmation</span>
+                    <span class="ss-nav-count" th:text="${navCounts.awaitingConfirmationCount}">0</span>
+                </a>
+                <a th:href="@{/exchanges(tab='completed')}" class="ss-nav-item ss-nav-item-nested"
+                   th:classappend="${activeTab == 'completed' ? 'active' : ''}">
+                    <i class="bi bi-check-circle"></i>
+                    <span class="ss-nav-label">Completed</span>
+                    <span class="ss-nav-count" th:text="${navCounts.completedExchangesCount}">0</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 4. My Activity -->
+        <div class="ss-nav-group">
+            <button type="button" class="ss-nav-group-toggle" data-ss-group-toggle="navGroupActivity">
+                <span>My Activity</span>
+                <i class="bi bi-chevron-down ss-chevron"></i>
+            </button>
+            <div id="navGroupActivity">
+                <a th:href="@{/skills}" class="ss-nav-item"
+                   th:classappend="${currentUri != null and currentUri.startsWith('/skills') ? 'active' : ''}">
+                    <i class="bi bi-lightning-charge"></i>
+                    <span class="ss-nav-label">My Skills</span>
+                </a>
+                <a th:href="@{/requests/received}" class="ss-nav-item"
+                   th:classappend="${currentUri != null and currentUri.startsWith('/requests') ? 'active' : ''}">
+                    <i class="bi bi-inbox"></i>
+                    <span class="ss-nav-label">Exchange Requests</span>
+                </a>
+                <a th:href="@{/reviews}" class="ss-nav-item"
+                   th:classappend="${currentUri != null and currentUri.startsWith('/reviews') ? 'active' : ''}">
+                    <i class="bi bi-star"></i>
+                    <span class="ss-nav-label">Reviews</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 5. Tools -->
+        <div class="ss-nav-group">
+            <button type="button" class="ss-nav-group-toggle" data-ss-group-toggle="navGroupTools">
+                <span>Tools</span>
+                <i class="bi bi-chevron-down ss-chevron"></i>
+            </button>
+            <div id="navGroupTools">
+                <a th:href="@{/notifications}" class="ss-nav-item"
+                   th:classappend="${currentUri != null and currentUri.startsWith('/notifications') ? 'active' : ''}">
+                    <i class="bi bi-bell"></i>
+                    <span class="ss-nav-label">Notifications</span>
+                    <span class="ss-nav-badge" th:if="${navCounts.unreadNotificationsCount > 0}"
+                          th:text="${navCounts.unreadNotificationsCount}">0</span>
+                </a>
+                <a th:href="@{/messages}" class="ss-nav-item"
+                   th:classappend="${currentUri != null and currentUri.startsWith('/messages') ? 'active' : ''}">
+                    <i class="bi bi-envelope"></i>
+                    <span class="ss-nav-label">Messages</span>
+                    <span class="ss-nav-badge" th:if="${navCounts.unreadMessagesCount > 0}"
+                          th:text="${navCounts.unreadMessagesCount}">0</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 6. Admin (visible only to ROLE_ADMIN) -->
+        <div class="ss-nav-group" sec:authorize="hasRole('ADMIN')">
+            <button type="button" class="ss-nav-group-toggle" data-ss-group-toggle="navGroupAdmin">
+                <span>Admin</span>
+                <i class="bi bi-chevron-down ss-chevron"></i>
+            </button>
+            <div id="navGroupAdmin">
+                <a th:href="@{/admin/dashboard}" class="ss-nav-item"
+                   th:classappend="${currentUri == '/admin/dashboard' ? 'active' : ''}">
+                    <i class="bi bi-shield-check"></i>
+                    <span class="ss-nav-label">Admin Dashboard</span>
+                </a>
+                <a th:href="@{/admin/users}" class="ss-nav-item"
+                   th:classappend="${currentUri != null and currentUri.startsWith('/admin/users') ? 'active' : ''}">
+                    <i class="bi bi-people"></i>
+                    <span class="ss-nav-label">User Management</span>
+                </a>
+                <a th:href="@{/admin/skills}" class="ss-nav-item"
+                   th:classappend="${currentUri != null and currentUri.startsWith('/admin/skills') ? 'active' : ''}">
+                    <i class="bi bi-tags"></i>
+                    <span class="ss-nav-label">Skill Management</span>
+                </a>
+                <a th:href="@{/admin/exchanges}" class="ss-nav-item"
+                   th:classappend="${currentUri != null and currentUri.startsWith('/admin/exchanges') ? 'active' : ''}">
+                    <i class="bi bi-diagram-3"></i>
+                    <span class="ss-nav-label">Exchange Management</span>
+                </a>
+                <a th:href="@{/admin/reports}" class="ss-nav-item"
+                   th:classappend="${currentUri != null and currentUri.startsWith('/admin/reports') ? 'active' : ''}">
+                    <i class="bi bi-bar-chart-line"></i>
+                    <span class="ss-nav-label">Reports</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="ss-divider"></div>
+
+        <!-- 7. Bottom Utility Navigation -->
+        <div class="ss-nav-group mb-0">
+            <a th:href="@{/help}" class="ss-nav-item"
+               th:classappend="${currentUri != null and currentUri.startsWith('/help') ? 'active' : ''}">
+                <i class="bi bi-question-circle"></i>
+                <span class="ss-nav-label">Help Center</span>
+            </a>
+            <a th:href="@{/settings}" class="ss-nav-item"
+               th:classappend="${currentUri != null and currentUri.startsWith('/settings') ? 'active' : ''}">
+                <i class="bi bi-gear"></i>
+                <span class="ss-nav-label">Settings</span>
+            </a>
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <button type="submit" class="ss-nav-item w-100 border-0 bg-transparent text-start">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span class="ss-nav-label">Logout</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 8. User Profile Footer -->
+    <div class="ss-sidebar-footer" th:if="${navUser != null}">
+        <div class="dropdown dropup w-100">
+            <a href="#" class="d-flex align-items-center gap-2 text-decoration-none text-white p-1 rounded-3"
+               data-bs-toggle="dropdown" aria-expanded="false">
+                <img th:if="${navUser.avatarUrl != null and !navUser.avatarUrl.isBlank()}"
+                     th:src="${navUser.avatarUrl}" alt="Avatar" class="ss-avatar"/>
+                <span th:unless="${navUser.avatarUrl != null and !navUser.avatarUrl.isBlank()}"
+                      class="ss-avatar" th:text="${navUser.initials}">SS</span>
+                <div class="ss-user-meta flex-grow-1 overflow-hidden">
+                    <div class="fw-semibold text-truncate" style="font-size: 0.84rem;" th:text="${navUser.fullName}">User</div>
+                    <div class="text-secondary text-truncate" style="font-size: 0.72rem;" th:text="${navUser.email}">user@skillswap.com</div>
+                </div>
+                <i class="bi bi-chevron-expand text-secondary small ss-user-meta"></i>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-dark w-100 border-secondary-subtle">
+                <li><a class="dropdown-item small" th:href="@{/profile}"><i class="bi bi-person me-2"></i>View Profile</a></li>
+                <li><a class="dropdown-item small" th:href="@{/profile/edit}"><i class="bi bi-pencil me-2"></i>Edit Profile</a></li>
+                <li><a class="dropdown-item small" th:href="@{/settings}"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                <li><hr class="dropdown-divider"/></li>
+                <li>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="dropdown-item small text-danger">
+                            <i class="bi bi-box-arrow-right me-2"></i>Logout
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</aside>
+</body>
+</html>

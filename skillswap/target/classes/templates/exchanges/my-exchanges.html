@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Exchanges')}"></head>
+<body>
+<div class="ss-app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <div class="ss-main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar('My Exchanges')}"></header>
+        <main class="ss-content">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <!-- Stats Row -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-lg-3">
+                    <div class="ss-card ss-stat-card">
+                        <span class="ss-stat-label"><i class="bi bi-arrow-repeat me-1"></i>Total Exchanges</span>
+                        <span class="ss-stat-value" th:text="${totalCount}">0</span>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="ss-card ss-stat-card">
+                        <span class="ss-stat-label"><i class="bi bi-folder me-1 text-warning"></i>Pending Requests</span>
+                        <span class="ss-stat-value" th:text="${pendingCount}">0</span>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="ss-card ss-stat-card">
+                        <span class="ss-stat-label"><i class="bi bi-activity me-1" style="color: var(--ss-accent-teal);"></i>Active Swaps</span>
+                        <span class="ss-stat-value" th:text="${activeCount}">0</span>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="ss-card ss-stat-card">
+                        <span class="ss-stat-label"><i class="bi bi-check-circle me-1" style="color: var(--ss-accent-green);"></i>Completed</span>
+                        <span class="ss-stat-value" th:text="${completedCount}">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <a th:href="@{/exchanges}" class="btn btn-sm" th:classappend="${tab == 'all' ? 'btn-ss-primary' : 'btn-ss-ghost'}">All Exchanges</a>
+                <a th:href="@{/exchanges(tab='pending')}" class="btn btn-sm" th:classappend="${tab == 'pending' ? 'btn-ss-primary' : 'btn-ss-ghost'}">Pending Requests</a>
+                <a th:href="@{/exchanges(tab='active')}" class="btn btn-sm" th:classappend="${tab == 'active' ? 'btn-ss-primary' : 'btn-ss-ghost'}">Active</a>
+                <a th:href="@{/exchanges(tab='awaiting')}" class="btn btn-sm" th:classappend="${tab == 'awaiting' ? 'btn-ss-primary' : 'btn-ss-ghost'}">Awaiting Confirmation</a>
+                <a th:href="@{/exchanges(tab='completed')}" class="btn btn-sm" th:classappend="${tab == 'completed' ? 'btn-ss-primary' : 'btn-ss-ghost'}">Completed</a>
+            </div>
+
+            <!-- Pending Requests Tab -->
+            <div th:if="${tab == 'pending'}">
+                <div th:if="${#lists.isEmpty(pendingRequests)}" class="ss-card text-center py-5">
+                    <p class="text-secondary mb-0">No pending requests involving you right now.</p>
+                </div>
+                <div class="row g-3" th:unless="${#lists.isEmpty(pendingRequests)}">
+                    <div class="col-md-6" th:each="req : ${pendingRequests}">
+                        <div class="ss-card">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold" th:text="${req.sender.id == currentUserId ? 'To: ' + req.receiver.fullName : 'From: ' + req.sender.fullName}">Partner</span>
+                                <span class="ss-badge ss-status-pending">Pending</span>
+                            </div>
+                            <div class="small text-secondary mb-2">
+                                <span th:text="${req.offeredSkill.skill.name}">Skill A</span> &harr; <span th:text="${req.requestedSkill.skill.name}">Skill B</span>
+                            </div>
+                            <p class="small text-secondary mb-3" th:text="${req.message}">Message</p>
+                            <a th:href="@{/requests/{id}(id=${req.id})}" class="btn btn-ss-ghost btn-sm">Open Request</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exchanges List -->
+            <div th:unless="${tab == 'pending'}">
+                <div th:if="${#lists.isEmpty(exchanges)}" class="ss-card text-center py-5">
+                    <i class="bi bi-arrow-repeat fs-1 text-secondary d-block mb-2"></i>
+                    <h3 class="h6 fw-bold">No exchanges in this view</h3>
+                    <p class="text-secondary small mb-3">Accept an incoming request or connect with a matching peer to start an exchange.</p>
+                    <a th:href="@{/discover}" class="btn btn-ss-primary btn-sm">Discover Peers</a>
+                </div>
+
+                <div class="row g-4" th:unless="${#lists.isEmpty(exchanges)}">
+                    <div class="col-md-6" th:each="ex : ${exchanges}">
+                        <div class="ss-card ss-card-hover h-100 d-flex flex-column"
+                             th:with="partner=${ex.getOtherParticipant(currentUserId)}">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="ss-avatar" th:text="${partner.initials}">SS</span>
+                                    <div>
+                                        <a th:href="@{/users/{id}(id=${partner.id})}" class="fw-bold text-white" th:text="${partner.fullName}">Partner</a>
+                                        <div class="small text-secondary" th:text="${partner.collegeOrOrganization}">College</div>
+                                    </div>
+                                </div>
+                                <span class="ss-badge"
+                                      th:classappend="${ex.status.name() == 'ACCEPTED' ? 'ss-status-accepted' : (ex.status.name() == 'IN_PROGRESS' ? 'ss-status-in-progress' : (ex.status.name() == 'COMPLETED' ? 'ss-status-completed' : 'ss-status-cancelled'))}"
+                                      th:text="${ex.status.label}">In Progress</span>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2 mb-3 small">
+                                <span>You teach: <span class="ss-skill-tag-teach" th:text="${ex.getSkillTaughtBy(currentUserId)}">Python</span></span>
+                                <span>You learn: <span class="ss-skill-tag-learn" th:text="${ex.getSkillLearnedBy(currentUserId)}">UI/UX</span></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between small text-secondary mb-1">
+                                    <span>Progress</span>
+                                    <span th:text="${ex.progressPercent + '%'}">60%</span>
+                                </div>
+                                <div class="progress" style="height: 7px; background: rgba(255,255,255,0.08);">
+                                    <div class="progress-bar" role="progressbar"
+                                         th:style="${'width: ' + ex.progressPercent + '%; background: var(--ss-accent-coral);'}"></div>
+                                </div>
+                            </div>
+
+                            <div class="small text-secondary mb-3" th:if="${ex.isAwaitingConfirmation()}">
+                                <i class="bi bi-hourglass-split text-warning me-1"></i>
+                                <span th:text="${ex.hasUserConfirmed(currentUserId) ? 'You confirmed completion. Waiting for partner.' : 'Partner confirmed completion. Your confirmation is needed.'}"></span>
+                            </div>
+
+                            <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top"
+                                 style="border-color: var(--ss-border-subtle) !important;">
+                                <span class="small text-secondary"
+                                      th:text="${ex.startedAt != null ? 'Started ' + #temporals.format(ex.startedAt, 'dd MMM') : 'Accepted ' + #temporals.format(ex.createdAt, 'dd MMM')}">Date</span>
+                                <div class="d-flex gap-2">
+                                    <a th:href="@{/messages/{id}(id=${ex.id})}" class="btn btn-ss-ghost btn-sm"><i class="bi bi-chat-dots me-1"></i>Chat</a>
+                                    <a th:href="@{/exchanges/{id}(id=${ex.id})}" class="btn btn-ss-primary btn-sm">Manage</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

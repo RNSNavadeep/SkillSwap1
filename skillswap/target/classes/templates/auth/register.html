@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Create Account — SkillSwap</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/design-system.css}"/>
+</head>
+<body class="ss-ambient-backdrop d-flex align-items-center justify-content-center p-3 py-5">
+
+<div style="max-width: 580px; width: 100%; position: relative; z-index: 2;">
+    <div class="text-center mb-4">
+        <a th:href="@{/}" class="d-inline-flex align-items-center gap-2 text-decoration-none text-white mb-2">
+            <span class="ss-brand-logo"><i class="bi bi-arrow-left-right"></i></span>
+            <span class="fs-4 fw-bold">SkillSwap</span>
+        </a>
+        <p class="text-secondary small mb-0">Join the peer-to-peer skill exchange community.</p>
+    </div>
+
+    <div class="ss-card p-4">
+        <h2 class="h5 fw-bold mb-3">Create your SkillSwap account</h2>
+
+        <div th:if="${registrationError}" class="alert alert-danger border-0 py-2 px-3 small" style="background: var(--ss-accent-red-soft); color: #fca5a5;">
+            <i class="bi bi-exclamation-circle me-1"></i>
+            <span th:text="${registrationError}">Registration failed</span>
+        </div>
+
+        <form th:action="@{/register}" th:object="${registerRequest}" method="post" class="row g-3">
+            <div class="col-md-6">
+                <label for="fullName" class="form-label small text-secondary">Full Name *</label>
+                <input type="text" id="fullName" th:field="*{fullName}" class="form-control ss-input" placeholder="e.g. Aarav Mehta"/>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="email" class="form-label small text-secondary">Email Address *</label>
+                <input type="email" id="email" th:field="*{email}" class="form-control ss-input" placeholder="you@college.edu"/>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="password" class="form-label small text-secondary">Password *</label>
+                <input type="password" id="password" th:field="*{password}" class="form-control ss-input" placeholder="Min 8 chars, Aa1"/>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="confirmPassword" class="form-label small text-secondary">Confirm Password *</label>
+                <input type="password" id="confirmPassword" th:field="*{confirmPassword}" class="form-control ss-input" placeholder="Re-enter password"/>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="collegeOrOrganization" class="form-label small text-secondary">College or Organization *</label>
+                <input type="text" id="collegeOrOrganization" th:field="*{collegeOrOrganization}" class="form-control ss-input" placeholder="e.g. NIT Warangal"/>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('collegeOrOrganization')}" th:errors="*{collegeOrOrganization}"></div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="location" class="form-label small text-secondary">Location *</label>
+                <input type="text" id="location" th:field="*{location}" class="form-control ss-input" placeholder="e.g. Hyderabad, India"/>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></div>
+            </div>
+
+            <div class="col-12">
+                <label for="bio" class="form-label small text-secondary">Short Bio</label>
+                <textarea id="bio" th:field="*{bio}" rows="3" class="form-control ss-input" placeholder="Share what you enjoy building or learning..."></textarea>
+                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}"></div>
+            </div>
+
+            <div class="col-12 mt-2">
+                <button type="submit" class="btn btn-ss-primary w-100 py-2">
+                    Create Account <i class="bi bi-check2-circle ms-1"></i>
+                </button>
+            </div>
+        </form>
+
+        <div class="ss-divider"></div>
+
+        <div class="text-center small text-secondary">
+            Already have an account?
+            <a th:href="@{/login}" class="fw-semibold">Sign in</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

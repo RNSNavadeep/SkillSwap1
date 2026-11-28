@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Help Center')}"></head>
+<body>
+<div class="ss-app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <div class="ss-main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar('Help Center')}"></header>
+        <main class="ss-content">
+            <div class="ss-card mb-4">
+                <h2 class="h5 fw-bold mb-2">How SkillSwap Works</h2>
+                <p class="text-secondary small mb-0">
+                    SkillSwap is a zero-money peer-to-peer knowledge exchange platform. Here is a quick guide to getting the most out of your swaps.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="ss-card h-100">
+                        <h3 class="h6 fw-bold mb-2"><i class="bi bi-1-circle me-2" style="color: var(--ss-accent-coral);"></i>List Your Teach &amp; Learn Skills</h3>
+                        <p class="small text-secondary mb-0">
+                            Open <a th:href="@{/skills}">My Skills</a> and add both the skills you can teach others and the skills you want to learn. Duplicate entries in the same list are automatically prevented.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="ss-card h-100">
+                        <h3 class="h6 fw-bold mb-2"><i class="bi bi-2-circle me-2" style="color: var(--ss-accent-teal);"></i>Discover Mutual Matches</h3>
+                        <p class="small text-secondary mb-0">
+                            Visit <a th:href="@{/discover}">Discover Skills</a> to see peers ranked by explainable compatibility scores. Mutual matches highlight when both of you can teach what the other wants to learn.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="ss-card h-100">
+                        <h3 class="h6 fw-bold mb-2"><i class="bi bi-3-circle me-2" style="color: var(--ss-accent-blue);"></i>Exchange Requests &amp; Messaging</h3>
+                        <p class="small text-secondary mb-0">
+                            Send an exchange request with your offered skill and requested skill. Once your partner accepts, an active exchange opens along with a private partner conversation in <a th:href="@{/messages}">Messages</a>.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="ss-card h-100">
+                        <h3 class="h6 fw-bold mb-2"><i class="bi bi-4-circle me-2" style="color: var(--ss-accent-green);"></i>Dual Confirmation &amp; Reviews</h3>
+                        <p class="small text-secondary mb-0">
+                            Track your swap progress in <a th:href="@{/exchanges}">My Exchanges</a>. When finished, both participants must confirm completion. Once completed, leave a 1&ndash;5 star review under <a th:href="@{/reviews}">Reviews</a>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

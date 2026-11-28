@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Edit Profile')}"></head>
+<body>
+<div class="ss-app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <div class="ss-main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar('Edit Profile')}"></header>
+        <main class="ss-content">
+            <div class="ss-card mx-auto" style="max-width: 680px;">
+                <h2 class="h5 fw-bold mb-3">Update Profile Information</h2>
+
+                <form th:action="@{/profile/edit}" th:object="${profileForm}" method="post" class="row g-3">
+                    <div class="col-md-6">
+                        <label for="fullName" class="form-label small text-secondary">Full Name *</label>
+                        <input type="text" id="fullName" th:field="*{fullName}" class="form-control ss-input"/>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="location" class="form-label small text-secondary">Location *</label>
+                        <input type="text" id="location" th:field="*{location}" class="form-control ss-input"/>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></div>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="collegeOrOrganization" class="form-label small text-secondary">College or Organization *</label>
+                        <input type="text" id="collegeOrOrganization" th:field="*{collegeOrOrganization}" class="form-control ss-input"/>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('collegeOrOrganization')}" th:errors="*{collegeOrOrganization}"></div>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="avatarUrl" class="form-label small text-secondary">Avatar Image URL (optional)</label>
+                        <input type="text" id="avatarUrl" th:field="*{avatarUrl}" class="form-control ss-input" placeholder="Leave blank to use initials avatar"/>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="bio" class="form-label small text-secondary">About Me</label>
+                        <textarea id="bio" th:field="*{bio}" rows="4" class="form-control ss-input"></textarea>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}"></div>
+                    </div>
+
+                    <div class="col-12 d-flex gap-2 justify-content-end mt-2">
+                        <a th:href="@{/profile}" class="btn btn-ss-ghost">Cancel</a>
+                        <button type="submit" class="btn btn-ss-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

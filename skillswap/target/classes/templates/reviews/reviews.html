@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reviews & Ratings')}"></head>
+<body>
+<div class="ss-app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <div class="ss-main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar('Reviews & Ratings')}"></header>
+        <main class="ss-content">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <div class="row g-4">
+                <!-- Leave a Review Card -->
+                <div class="col-lg-5">
+                    <div class="ss-card mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-secondary">Your Average Rating</span>
+                            <span class="text-warning fw-bold fs-5">
+                                <i class="bi bi-star-fill me-1"></i>
+                                <span th:text="${averageRating > 0 ? averageRating + ' / 5.0' : 'No ratings yet'}">5.0</span>
+                            </span>
+                        </div>
+                        <p class="small text-secondary mb-0">Calculated from real feedback submitted by peers after completed exchanges.</p>
+                    </div>
+
+                    <div class="ss-card">
+                        <h2 class="h6 fw-bold mb-3">Leave a Review</h2>
+
+                        <div th:if="${reviewError}" class="alert border-0 py-2 px-3 small" style="background: var(--ss-accent-red-soft); color: #fca5a5;">
+                            <i class="bi bi-exclamation-circle me-1"></i>
+                            <span th:text="${reviewError}">Error</span>
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(reviewableExchanges)}" class="text-secondary small">
+                            You have no completed exchanges awaiting your review right now.
+                        </div>
+
+                        <form th:unless="${#lists.isEmpty(reviewableExchanges)}"
+                              th:action="@{/reviews}" th:object="${reviewForm}" method="post" class="d-flex flex-column gap-3">
+                            <div>
+                                <label for="exchangeId" class="form-label small text-secondary">Completed Exchange *</label>
+                                <select id="exchangeId" th:field="*{exchangeId}" class="form-select ss-input">
+                                    <option value="">Select completed exchange...</option>
+                                    <option th:each="ex : ${reviewableExchanges}" th:value="${ex.id}"
+                                            th:text="${ex.getOtherParticipant(currentUserId).fullName + ' (' + ex.getSkillTaughtBy(currentUserId) + ' ↔ ' + ex.getSkillLearnedBy(currentUserId) + ')'}">
+                                        Exchange
+                                    </option>
+                                </select>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('exchangeId')}" th:errors="*{exchangeId}"></div>
+                            </div>
+
+                            <div>
+                                <label for="rating" class="form-label small text-secondary">Rating (1 to 5) *</label>
+                                <select id="rating" th:field="*{rating}" class="form-select ss-input">
+                                    <option value="5">5 - Outstanding Mentor / Partner</option>
+                                    <option value="4">4 - Very Good</option>
+                                    <option value="3">3 - Good</option>
+                                    <option value="2">2 - Fair</option>
+                                    <option value="1">1 - Needs Improvement</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="comment" class="form-label small text-secondary">Written Feedback *</label>
+                                <textarea id="comment" th:field="*{comment}" rows="4" class="form-control ss-input"
+                                          placeholder="Share how the skill swap went and what you learned..."></textarea>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('comment')}" th:errors="*{comment}"></div>
+                            </div>
+
+                            <button type="submit" class="btn btn-ss-primary">Submit Review</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Reviews Received & Given -->
+                <div class="col-lg-7 d-flex flex-column gap-4">
+                    <div class="ss-card">
+                        <h2 class="h6 fw-bold mb-3">Reviews Received (<span th:text="${reviewsReceived.size()}">0</span>)</h2>
+                        <div th:if="${#lists.isEmpty(reviewsReceived)}" class="text-secondary small">No reviews received yet.</div>
+                        <div class="d-flex flex-column gap-3" th:unless="${#lists.isEmpty(reviewsReceived)}">
+                            <div th:each="rev : ${reviewsReceived}" class="p-3 rounded-3"
+                                 style="background: rgba(255,255,255,0.03); border: 1px solid var(--ss-border-subtle);">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <strong class="small" th:text="${rev.reviewer.fullName}">Reviewer</strong>
+                                    <span class="text-warning small fw-semibold"><i class="bi bi-star-fill"></i> <span th:text="${rev.rating + '/5'}">5/5</span></span>
+                                </div>
+                                <div class="text-secondary mb-2" style="font-size: 0.75rem;"
+                                     th:text="${rev.exchange.initiatorTeachSkillName + ' ↔ ' + rev.exchange.partnerTeachSkillName}">Swap</div>
+                                <p class="small text-secondary mb-1" th:text="${rev.comment}">Feedback</p>
+                                <div class="text-muted" style="font-size: 0.72rem;" th:text="${#temporals.format(rev.createdAt, 'dd MMM yyyy')}">Date</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ss-card">
+                        <h2 class="h6 fw-bold mb-3">Reviews Given (<span th:text="${reviewsGiven.size()}">0</span>)</h2>
+                        <div th:if="${#lists.isEmpty(reviewsGiven)}" class="text-secondary small">You haven't written any reviews yet.</div>
+                        <div class="d-flex flex-column gap-3" th:unless="${#lists.isEmpty(reviewsGiven)}">
+                            <div th:each="rev : ${reviewsGiven}" class="p-3 rounded-3"
+                                 style="background: rgba(255,255,255,0.03); border: 1px solid var(--ss-border-subtle);">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <strong class="small" th:text="${'To ' + rev.reviewedUser.fullName}">Partner</strong>
+                                    <span class="text-warning small fw-semibold"><i class="bi bi-star-fill"></i> <span th:text="${rev.rating + '/5'}">5/5</span></span>
+                                </div>
+                                <p class="small text-secondary mb-1" th:text="${rev.comment}">Feedback</p>
+                                <div class="text-muted" style="font-size: 0.72rem;" th:text="${#temporals.format(rev.createdAt, 'dd MMM yyyy')}">Date</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

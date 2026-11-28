@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Error | SkillSwap</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/design-system.css}"/>
+</head>
+<body class="ss-ambient-backdrop d-flex align-items-center justify-content-center p-4">
+<div class="ss-card text-center" style="max-width: 480px; width: 100%;">
+    <div class="mb-3">
+        <span class="ss-badge ss-status-rejected">
+            <i class="bi bi-exclamation-triangle"></i>
+            <span th:text="${'Error ' + (statusCode ?: 500)}">Error</span>
+        </span>
+    </div>
+    <h1 class="h3 fw-bold mb-2" th:text="${errorTitle ?: 'Something Went Wrong'}">Something Went Wrong</h1>
+    <p class="text-secondary mb-4" th:text="${errorMessage ?: 'An unexpected error occurred.'}">
+        An unexpected error occurred.
+    </p>
+    <div class="d-flex gap-2 justify-content-center">
+        <a th:href="@{/dashboard}" class="btn btn-ss-primary">Go to Dashboard</a>
+        <a th:href="@{/}" class="btn btn-ss-ghost">Home</a>
+    </div>
+</div>
+</body>
+</html>

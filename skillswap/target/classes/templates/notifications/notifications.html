@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Notifications')}"></head>
+<body>
+<div class="ss-app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <div class="ss-main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar('Notifications')}"></header>
+        <main class="ss-content">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="small text-secondary">
+                    <span class="fw-semibold text-white" th:text="${unreadCount}">0</span> unread notifications
+                </div>
+                <form th:if="${unreadCount > 0}" th:action="@{/notifications/read-all}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-ss-ghost btn-sm">
+                        <i class="bi bi-check2-all me-1"></i> Mark All as Read
+                    </button>
+                </form>
+            </div>
+
+            <div th:if="${#lists.isEmpty(notifications)}" class="ss-card text-center py-5">
+                <i class="bi bi-bell-slash fs-1 text-secondary d-block mb-2"></i>
+                <h3 class="h6 fw-bold">No notifications yet</h3>
+                <p class="text-secondary small mb-0">Exchange updates, messages, and reviews will appear here.</p>
+            </div>
+
+            <div class="d-flex flex-column gap-3" th:unless="${#lists.isEmpty(notifications)}">
+                <div th:each="n : ${notifications}" class="ss-card"
+                     th:style="${!n.read ? 'border-color: rgba(255, 90, 121, 0.45);' : ''}">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                        <div class="d-flex align-items-start gap-3">
+                            <span class="ss-badge"
+                                  th:classappend="${!n.read ? 'ss-status-rejected' : 'ss-status-cancelled'}">
+                                <i class="bi bi-bell"></i>
+                            </span>
+                            <div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="fw-bold" th:text="${n.title}">Title</span>
+                                    <span th:if="${!n.read}" class="ss-badge ss-status-rejected" style="font-size: 0.68rem;">New</span>
+                                </div>
+                                <p class="small text-secondary mb-1 mt-1" th:text="${n.description}">Description</p>
+                                <div class="text-muted" style="font-size: 0.72rem;"
+                                     th:text="${#temporals.format(n.createdAt, 'dd MMM yyyy, HH:mm')}">Date</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <a th:if="${n.targetUrl != null and !n.targetUrl.isBlank()}" th:href="@{${n.targetUrl}}"
+                               class="btn btn-ss-ghost btn-sm">Open</a>
+                            <form th:if="${!n.read}" th:action="@{/notifications/{id}/read(id=${n.id})}" method="post" class="m-0">
+                                <button type="submit" class="btn btn-ss-primary btn-sm">Mark Read</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${'Chat with ' + partner.fullName})}"></head>
+<body>
+<div class="ss-app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <div class="ss-main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar(${'Chat with ' + partner.fullName})}"></header>
+        <main class="ss-content">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <div class="row g-4">
+                <!-- Conversation List Sidebar -->
+                <div class="col-lg-4 d-none d-lg-block">
+                    <div class="ss-card h-100">
+                        <h2 class="h6 fw-bold mb-3">Exchange Partners</h2>
+                        <div class="d-flex flex-column gap-2">
+                            <a th:each="c : ${conversations}" th:href="@{/messages/{id}(id=${c.exchange.id})}"
+                               class="p-2 px-3 rounded-3 text-decoration-none d-flex justify-content-between align-items-center"
+                               th:style="${c.exchange.id == exchange.id ? 'background: var(--ss-accent-coral-soft); color: #fff;' : 'background: rgba(255,255,255,0.03); color: var(--ss-text-secondary);'}">
+                                <div class="overflow-hidden">
+                                    <div class="fw-semibold small text-truncate text-white" th:text="${c.partner.fullName}">Partner</div>
+                                    <div class="text-truncate" style="font-size: 0.72rem;"
+                                         th:text="${c.exchange.getSkillTaughtBy(currentUserId) + ' ↔ ' + c.exchange.getSkillLearnedBy(currentUserId)}">Swap</div>
+                                </div>
+                                <span th:if="${c.unreadCount > 0}" class="ss-nav-badge" th:text="${c.unreadCount}">1</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Chat Thread -->
+                <div class="col-lg-8">
+                    <div class="ss-card d-flex flex-column" style="min-height: 520px;">
+                        <div class="d-flex justify-content-between align-items-center pb-3 mb-3 border-bottom"
+                             style="border-color: var(--ss-border-subtle) !important;">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="ss-avatar" th:text="${partner.initials}">SS</span>
+                                <div>
+                                    <a th:href="@{/users/{id}(id=${partner.id})}" class="fw-bold text-white" th:text="${partner.fullName}">Partner</a>
+                                    <div class="small text-secondary">
+                                        <span th:text="${exchange.getSkillTaughtBy(currentUserId)}">Python</span> &harr;
+                                        <span th:text="${exchange.getSkillLearnedBy(currentUserId)}">UI/UX</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <a th:href="@{/exchanges/{id}(id=${exchange.id})}" class="btn btn-ss-ghost btn-sm">View Exchange</a>
+                        </div>
+
+                        <!-- Messages Thread -->
+                        <div class="flex-grow-1 d-flex flex-column gap-3 mb-3 overflow-auto" style="max-height: 400px;">
+                            <div th:if="${#lists.isEmpty(messages)}" class="text-center text-secondary small my-auto py-4">
+                                No messages yet. Send a message below to coordinate your first session!
+                            </div>
+
+                            <div th:each="msg : ${messages}"
+                                 class="d-flex flex-column"
+                                 th:classappend="${msg.sender.id == currentUserId ? 'align-items-end' : 'align-items-start'}">
+                                <div class="p-3 rounded-4 small" style="max-width: 78%;"
+                                     th:style="${msg.sender.id == currentUserId ? 'max-width: 78%; background: var(--ss-accent-coral); color: #ffffff;' : 'max-width: 78%; background: rgba(255,255,255,0.06); color: #ffffff;'}">
+                                    <div th:text="${msg.content}">Message text</div>
+                                </div>
+                                <div class="text-muted mt-1 px-1" style="font-size: 0.7rem;">
+                                    <span th:text="${msg.sender.id == currentUserId ? 'You' : msg.sender.fullName}">Sender</span>
+                                    &middot;
+                                    <span th:text="${#temporals.format(msg.sentAt, 'dd MMM, HH:mm')}">Time</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Send Form -->
+                        <form th:action="@{/messages/{id}(id=${exchange.id})}" th:object="${messageForm}" method="post" class="d-flex gap-2 pt-3 border-top"
+                              style="border-color: var(--ss-border-subtle) !important;">
+                            <input type="text" th:field="*{content}" class="form-control ss-input"
+                                   placeholder="Write a message to your exchange partner..." required/>
+                            <button type="submit" class="btn btn-ss-primary px-4">
+                                <i class="bi bi-send"></i> Send
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

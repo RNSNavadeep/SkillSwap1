@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin - User Details')}"></head>
+<body>
+<div class="ss-app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <div class="ss-main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar('User Details')}"></header>
+        <main class="ss-content">
+            <div class="mb-3">
+                <a th:href="@{/admin/users}" class="btn btn-ss-ghost btn-sm"><i class="bi bi-arrow-left me-1"></i> Back to User Management</a>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="ss-card">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span class="ss-avatar ss-avatar-lg" th:text="${targetUser.initials}">SS</span>
+                            <div>
+                                <h2 class="h5 fw-bold mb-0" th:text="${targetUser.fullName}">Name</h2>
+                                <div class="small text-secondary" th:text="${targetUser.email}">Email</div>
+                                <span class="ss-badge mt-1"
+                                      th:classappend="${targetUser.active ? 'ss-status-completed' : 'ss-status-rejected'}"
+                                      th:text="${targetUser.active ? 'Active' : 'Deactivated'}">Status</span>
+                            </div>
+                        </div>
+                        <div class="small text-secondary mb-2"><strong>College:</strong> <span th:text="${targetUser.collegeOrOrganization}"></span></div>
+                        <div class="small text-secondary mb-2"><strong>Location:</strong> <span th:text="${targetUser.location}"></span></div>
+                        <div class="small text-secondary mb-2"><strong>Completed Exchanges:</strong> <span th:text="${completedCount}">0</span></div>
+                        <div class="small text-secondary mb-3"><strong>Average Rating:</strong> <span th:text="${averageRating}">0.0</span></div>
+                        <p class="small text-secondary mb-3" th:text="${targetUser.bio}">Bio</p>
+                        <form th:action="@{/admin/users/{id}/toggle-status(id=${targetUser.id})}" method="post">
+                            <button type="submit" class="btn btn-ss-primary btn-sm"
+                                    th:text="${targetUser.active ? 'Deactivate Account' : 'Activate Account'}">Toggle</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="ss-card mb-4">
+                        <h3 class="h6 fw-bold mb-2">Teaching Skills</h3>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span th:each="us : ${teachSkills}" class="ss-skill-tag-teach"
+                                  th:text="${us.skill.name + ' (' + us.proficiencyLevel.label + ')'}">Skill</span>
+                            <span th:if="${#lists.isEmpty(teachSkills)}" class="small text-secondary">None</span>
+                        </div>
+                    </div>
+                    <div class="ss-card">
+                        <h3 class="h6 fw-bold mb-2">Learning Interests</h3>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span th:each="us : ${learnSkills}" class="ss-skill-tag-learn"
+                                  th:text="${us.skill.name + ' (' + us.proficiencyLevel.label + ')'}">Skill</span>
+                            <span th:if="${#lists.isEmpty(learnSkills)}" class="small text-secondary">None</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

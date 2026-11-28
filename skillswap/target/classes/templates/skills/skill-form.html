@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit ? 'Edit Skill' : 'Add Skill'})}"></head>
+<body>
+<div class="ss-app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <div class="ss-main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar(${isEdit ? 'Edit Skill' : 'Add Skill'})}"></header>
+        <main class="ss-content">
+            <div class="ss-card mx-auto" style="max-width: 640px;">
+                <h2 class="h5 fw-bold mb-3" th:text="${isEdit ? 'Edit Skill Entry' : 'Add a New Skill'}">Add Skill</h2>
+
+                <div th:if="${skillError}" class="alert border-0 py-2 px-3 small" style="background: var(--ss-accent-red-soft); color: #fca5a5;">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    <span th:text="${skillError}">Error</span>
+                </div>
+
+                <form th:action="${isEdit} ? @{/skills/{id}/edit(id=${skillForm.id})} : @{/skills}"
+                      th:object="${skillForm}" method="post" class="row g-3">
+
+                    <div class="col-md-6">
+                        <label for="skillType" class="form-label small text-secondary">List Type *</label>
+                        <select id="skillType" th:field="*{skillType}" class="form-select ss-input">
+                            <option th:each="t : ${skillTypes}" th:value="${t}"
+                                    th:text="${t.name() == 'TEACH' ? 'Skill I Can Teach' : 'Skill I Want to Learn'}">Type</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="categoryId" class="form-label small text-secondary">Category *</label>
+                        <select id="categoryId" th:field="*{categoryId}" class="form-select ss-input">
+                            <option value="">Select a category...</option>
+                            <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}">Category</option>
+                        </select>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <label for="skillName" class="form-label small text-secondary">Skill Name *</label>
+                        <input type="text" id="skillName" th:field="*{skillName}" class="form-control ss-input"
+                               placeholder="e.g. Python, Java, UI/UX Design, Figma"/>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('skillName')}" th:errors="*{skillName}"></div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="proficiencyLevel" class="form-label small text-secondary">Proficiency *</label>
+                        <select id="proficiencyLevel" th:field="*{proficiencyLevel}" class="form-select ss-input">
+                            <option th:each="p : ${proficiencies}" th:value="${p}" th:text="${p.label}">Level</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="experienceLevel" class="form-label small text-secondary">Experience Level (optional)</label>
+                        <input type="text" id="experienceLevel" th:field="*{experienceLevel}" class="form-control ss-input"
+                               placeholder="e.g. 2 years, 4 academic projects, beginner"/>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="descriptionOrGoal" class="form-label small text-secondary">Short Description or Learning Goal</label>
+                        <textarea id="descriptionOrGoal" th:field="*{descriptionOrGoal}" rows="3" class="form-control ss-input"
+                                  placeholder="What topics can you cover, or what do you hope to achieve?"></textarea>
+                    </div>
+
+                    <div class="col-12 d-flex justify-content-end gap-2 mt-2">
+                        <a th:href="@{/skills}" class="btn btn-ss-ghost">Cancel</a>
+                        <button type="submit" class="btn btn-ss-primary" th:text="${isEdit ? 'Save Changes' : 'Add Skill'}">Add Skill</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

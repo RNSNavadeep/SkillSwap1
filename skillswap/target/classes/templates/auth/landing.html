@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>SkillSwap — Exchange Knowledge. Grow Together.</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/design-system.css}"/>
+</head>
+<body class="ss-ambient-backdrop">
+
+<nav class="navbar navbar-expand-lg py-3 border-bottom" style="border-color: var(--ss-border-subtle) !important; background: rgba(20, 21, 25, 0.72); backdrop-filter: blur(12px);">
+    <div class="container">
+        <a class="ss-brand-link text-decoration-none" th:href="@{/}">
+            <span class="ss-brand-logo"><i class="bi bi-arrow-left-right"></i></span>
+            <span class="ss-brand-text">
+                <span class="ss-brand-name">SkillSwap</span>
+                <span class="ss-brand-subtitle">Exchange Knowledge</span>
+            </span>
+        </a>
+        <div class="d-flex align-items-center gap-2">
+            <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-ss-ghost btn-sm px-3">Sign In</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn btn-ss-primary btn-sm px-3">Get Started</a>
+            <a sec:authorize="hasRole('USER')" th:href="@{/dashboard}" class="btn btn-ss-primary btn-sm px-3">Go to Dashboard</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}" class="btn btn-ss-primary btn-sm px-3">Admin Dashboard</a>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-5">
+    <div class="row align-items-center g-5 py-3">
+        <div class="col-lg-6">
+            <span class="ss-badge ss-status-in-progress mb-3">
+                <i class="bi bi-stars"></i> Zero-Fee Peer Skill Exchange
+            </span>
+            <h1 class="display-5 fw-bold mb-3" style="letter-spacing: -0.025em;">
+                Exchange Knowledge.<br/>
+                <span style="color: var(--ss-accent-coral);">Grow Together.</span>
+            </h1>
+            <p class="text-secondary fs-6 mb-4">
+                SkillSwap connects students and creators to trade real skills without money.
+                List what you can teach, set what you want to learn, and let our explainable matching engine find your ideal learning partner.
+            </p>
+            <div class="d-flex flex-wrap gap-3 mb-4">
+                <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn btn-ss-primary px-4 py-2">
+                    Create Free Account <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+                <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-ss-ghost px-4 py-2">
+                    Sign In to Explore
+                </a>
+                <a sec:authorize="isAuthenticated()" th:href="@{/discover}" class="btn btn-ss-primary px-4 py-2">
+                    Discover Skill Matches <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <div class="row g-3 mt-2">
+                <div class="col-4">
+                    <div class="ss-card py-3 px-3">
+                        <div class="ss-stat-value fs-4" th:text="${totalStudents}">0</div>
+                        <div class="ss-stat-label">Active Learners</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="ss-card py-3 px-3">
+                        <div class="ss-stat-value fs-4" th:text="${totalSkills}">0</div>
+                        <div class="ss-stat-label">Skills Listed</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="ss-card py-3 px-3">
+                        <div class="ss-stat-value fs-4" th:text="${completedExchanges}">0</div>
+                        <div class="ss-stat-label">Swaps Completed</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="d-flex flex-column gap-3">
+                <div class="ss-card-hero-coral">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small fw-semibold text-uppercase opacity-75">Mutual Match Example</span>
+                        <span class="badge bg-dark bg-opacity-25 rounded-pill px-3 py-1">95% Match</span>
+                    </div>
+                    <h4 class="fw-bold mb-1">Python &harr; UI/UX Design</h4>
+                    <p class="small mb-0 opacity-90">
+                        You can teach <strong>Python</strong>, and your partner wants to learn Python. They can teach <strong>UI/UX Design</strong>, which is on your learning list.
+                    </p>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="ss-card ss-card-hover h-100">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="ss-badge ss-status-accepted"><i class="bi bi-cpu"></i> Smart Matching</span>
+                            </div>
+                            <h6 class="fw-semibold mb-1">Explainable Compatibility</h6>
+                            <p class="text-secondary small mb-0">
+                                Transparent scoring ranks mutual swaps highest, followed by one-way and category matches.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="ss-card ss-card-hover h-100">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="ss-badge ss-status-completed"><i class="bi bi-patch-check"></i> Verified Swaps</span>
+                            </div>
+                            <h6 class="fw-semibold mb-1">Dual Completion &amp; Reviews</h6>
+                            <p class="text-secondary small mb-0">
+                                Track exchange progress, message your partner, confirm completion together, and leave reviews.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Exchange Details')}"></head>
+<body>
+<div class="ss-app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <div class="ss-main-wrapper">
+        <header th:replace="~{fragments/topbar :: topbar('Exchange Details')}"></header>
+        <main class="ss-content" th:with="partner=${exchange.getOtherParticipant(currentUserId)}">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <a th:href="@{/exchanges}" class="btn btn-ss-ghost btn-sm"><i class="bi bi-arrow-left me-1"></i> Back to Exchanges</a>
+                <a th:href="@{/messages/{id}(id=${exchange.id})}" class="btn btn-ss-primary btn-sm">
+                    <i class="bi bi-chat-dots me-1"></i> Open Conversation
+                </a>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-8 d-flex flex-column gap-4">
+                    <div class="ss-card">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <span class="small text-secondary" th:text="${'Exchange #' + exchange.id}">Exchange</span>
+                                <h2 class="h4 fw-bold mb-1">
+                                    <span th:text="${exchange.getSkillTaughtBy(currentUserId)}">Python</span>
+                                    &harr;
+                                    <span th:text="${exchange.getSkillLearnedBy(currentUserId)}">UI/UX Design</span>
+                                </h2>
+                            </div>
+                            <span class="ss-badge"
+                                  th:classappend="${exchange.status.name() == 'ACCEPTED' ? 'ss-status-accepted' : (exchange.status.name() == 'IN_PROGRESS' ? 'ss-status-in-progress' : (exchange.status.name() == 'COMPLETED' ? 'ss-status-completed' : 'ss-status-cancelled'))}"
+                                  th:text="${exchange.status.label}">In Progress</span>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small text-secondary mb-1">
+                                <span>Overall Progress</span>
+                                <span class="fw-semibold text-white" th:text="${exchange.progressPercent + '%'}">60%</span>
+                            </div>
+                            <div class="progress" style="height: 10px; background: rgba(255,255,255,0.08);">
+                                <div class="progress-bar" role="progressbar"
+                                     th:style="${'width: ' + exchange.progressPercent + '%; background: var(--ss-accent-coral);'}"></div>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-3 small text-secondary mb-3"
+                             style="background: rgba(255,255,255,0.03); border: 1px solid var(--ss-border-subtle);"
+                             th:if="${exchange.progressNote != null and !exchange.progressNote.isBlank()}">
+                            <strong class="text-white d-block mb-1">Latest Progress Note</strong>
+                            <span th:text="${exchange.progressNote}">Notes</span>
+                        </div>
+
+                        <!-- Action Controls for Participants -->
+                        <div class="d-flex flex-wrap gap-2" th:if="${exchange.isParticipant(currentUserId)}">
+                            <form th:if="${exchange.status.name() == 'ACCEPTED'}"
+                                  th:action="@{/exchanges/{id}/start(id=${exchange.id})}" method="post" class="m-0">
+                                <button type="submit" class="btn btn-ss-primary btn-sm">
+                                    <i class="bi bi-play-circle me-1"></i> Start Exchange
+                                </button>
+                            </form>
+
+                            <form th:if="${(exchange.status.name() == 'ACCEPTED' or exchange.status.name() == 'IN_PROGRESS') and !exchange.hasUserConfirmed(currentUserId)}"
+                                  th:action="@{/exchanges/{id}/confirm-complete(id=${exchange.id})}" method="post" class="m-0">
+                                <button type="submit" class="btn btn-sm fw-semibold rounded-pill px-3"
+                                        style="background: var(--ss-accent-green); color: #fff; border: none;">
+                                    <i class="bi bi-check2-circle me-1"></i> Mark My Participation Completed
+                                </button>
+                            </form>
+
+                            <span th:if="${exchange.status.name() != 'COMPLETED' and exchange.hasUserConfirmed(currentUserId)}"
+                                  class="ss-badge ss-status-pending">
+                                <i class="bi bi-hourglass-split"></i> You confirmed &mdash; awaiting partner confirmation
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Update Progress Form -->
+                    <div class="ss-card" th:if="${exchange.isParticipant(currentUserId) and (exchange.status.name() == 'ACCEPTED' or exchange.status.name() == 'IN_PROGRESS')}">
+                        <h3 class="h6 fw-bold mb-3">Update Exchange Progress</h3>
+                        <form th:action="@{/exchanges/{id}/progress(id=${exchange.id})}" th:object="${progressForm}" method="post" class="row g-3">
+                            <div class="col-md-4">
+                                <label for="progressPercent" class="form-label small text-secondary">Completion % (0-100)</label>
+                                <input type="number" min="0" max="100" id="progressPercent" th:field="*{progressPercent}" class="form-control ss-input"/>
+                            </div>
+                            <div class="col-md-8">
+                                <label for="progressNote" class="form-label small text-secondary">Session / Milestone Note</label>
+                                <input type="text" id="progressNote" th:field="*{progressNote}" class="form-control ss-input"
+                                       placeholder="e.g. Completed Module 2 exercises"/>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-ss-ghost btn-sm">Save Progress Update</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Reviews Section (Available when Completed) -->
+                    <div class="ss-card" th:if="${exchange.status.name() == 'COMPLETED'}">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h3 class="h6 fw-bold mb-0">Exchange Reviews</h3>
+                            <a th:if="${exchange.isParticipant(currentUserId) and !alreadyReviewed}"
+                               th:href="@{/reviews(exchangeId=${exchange.id})}" class="btn btn-ss-primary btn-sm">
+                                <i class="bi bi-star me-1"></i> Leave a Review
+                            </a>
+                            <span th:if="${alreadyReviewed}" class="ss-badge ss-status-completed">You reviewed this exchange</span>
+                        </div>
+                        <div th:if="${#lists.isEmpty(exchangeReviews)}" class="text-secondary small">No reviews submitted yet for this exchange.</div>
+                        <div class="d-flex flex-column gap-2" th:unless="${#lists.isEmpty(exchangeReviews)}">
+                            <div th:each="rev : ${exchangeReviews}" class="p-3 rounded-3" style="background: rgba(255,255,255,0.03); border: 1px solid var(--ss-border-subtle);">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <strong th:text="${rev.reviewer.fullName + ' reviewed ' + rev.reviewedUser.fullName}">Review</strong>
+                                    <span class="text-warning"><i class="bi bi-star-fill"></i> <span th:text="${rev.rating + '/5'}">5/5</span></span>
+                                </div>
+                                <p class="small text-secondary mb-0" th:text="${rev.comment}">Feedback</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Partner & Confirmation Status -->
+                <div class="col-lg-4 d-flex flex-column gap-4">
+                    <div class="ss-card">
+                        <h3 class="h6 fw-bold mb-3">Exchange Partner</h3>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span class="ss-avatar" th:text="${partner.initials}">SS</span>
+                            <div>
+                                <div class="fw-bold" th:text="${partner.fullName}">Partner</div>
+                                <div class="small text-secondary" th:text="${partner.collegeOrOrganization}">College</div>
+                                <div class="small text-secondary" th:text="${partner.location}">Location</div>
+                            </div>
+                        </div>
+                        <a th:href="@{/users/{id}(id=${partner.id})}" class="btn btn-ss-ghost btn-sm w-100">View Partner Profile</a>
+                    </div>
+
+                    <div class="ss-card">
+                        <h3 class="h6 fw-bold mb-3">Dual Completion Checklist</h3>
+                        <div class="d-flex flex-column gap-2 small">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span th:text="${exchange.initiator.fullName}">Initiator</span>
+                                <span class="ss-badge"
+                                      th:classappend="${exchange.initiatorConfirmed ? 'ss-status-completed' : 'ss-status-pending'}"
+                                      th:text="${exchange.initiatorConfirmed ? 'Confirmed' : 'Pending'}">Pending</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span th:text="${exchange.partner.fullName}">Partner</span>
+                                <span class="ss-badge"
+                                      th:classappend="${exchange.partnerConfirmed ? 'ss-status-completed' : 'ss-status-pending'}"
+                                      th:text="${exchange.partnerConfirmed ? 'Confirmed' : 'Pending'}">Pending</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,6 +1,10 @@
-import { execSync, spawn, ChildProcess } from 'child_process';
+import { exec, spawn, ChildProcess } from 'child_process';
+import fs from 'fs';
 import http from 'http';
 import path from 'path';
+import { promisify } from 'util';
+
+const execAsync = promisify(exec);
 
 const SPRING_PORT = 8085;
 const PUBLIC_PORT = 3000;
@@ -9,46 +13,109 @@ const JAR_PATH = path.join(SKILLSWAP_DIR, 'target', 'skillswap-1.0.0.jar');
 
 let springProcess: ChildProcess | null = null;
 let springReady = false;
+let bootStage = 'Initializing SkillSwap runtime...';
+let bootError: string | null = null;
 
-function cleanupExistingSpringBoot() {
+function runCommandAsync(cmd: string, args: string[], cwd: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(cmd, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+    child.stdout?.on('data', (chunk: Buffer) => process.stdout.write(chunk.toString()));
+    child.stderr?.on('data', (chunk: Buffer) => process.stderr.write(chunk.toString()));
+    child.on('error', (err) => reject(err));
+    child.on('exit', (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(`${cmd} ${args.join(' ')} exited with code ${code}`));
+    });
+  });
+}
+
+async function hasBinary(bin: string): Promise<boolean> {
   try {
-    execSync(
-      "if pgrep -f 'skillswap-1.0.0.jar' >/dev/null 2>&1; then pkill -f 'skillswap-1.0.0.jar' || true; for i in 1 2 3 4 5 6; do pgrep -f 'skillswap-1.0.0.jar' >/dev/null 2>&1 || break; sleep 0.5; done; pkill -9 -f 'skillswap-1.0.0.jar' >/dev/null 2>&1 || true; fi",
-      { stdio: 'ignore' }
+    await execAsync(`command -v ${bin}`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function cleanupExistingSpringBoot(): Promise<void> {
+  try {
+    await execAsync(
+      "if pgrep -f 'skillswap-1.0.0.jar' >/dev/null 2>&1; then pkill -f 'skillswap-1.0.0.jar' || true; for i in 1 2 3 4 5 6; do pgrep -f 'skillswap-1.0.0.jar' >/dev/null 2>&1 || break; sleep 0.5; done; pkill -9 -f 'skillswap-1.0.0.jar' >/dev/null 2>&1 || true; fi"
     );
   } catch {
     // Ignore cleanup errors if no previous process exists
   }
 }
 
-function startSpringBoot() {
-  cleanupExistingSpringBoot();
-  console.log('[SkillSwap Proxy] Starting Java Spring Boot server on port', SPRING_PORT);
-  springProcess = spawn(
-    'java',
-    ['-Xmx512m', '-jar', JAR_PATH, `--server.port=${SPRING_PORT}`],
-    {
-      cwd: SKILLSWAP_DIR,
-      stdio: ['ignore', 'pipe', 'pipe'],
+async function ensureAndStartSpringBoot() {
+  try {
+    bootError = null;
+    const hasJava = await hasBinary('java');
+    const hasJar = fs.existsSync(JAR_PATH);
+    const hasMvn = await hasBinary('mvn');
+
+    const missingPkgs: string[] = [];
+    if (!hasJava) missingPkgs.push('openjdk-17-jdk-headless');
+    if (!hasJar && !hasMvn) missingPkgs.push('maven');
+
+    if (missingPkgs.length > 0) {
+      bootStage = `Installing required runtime (${missingPkgs.join(', ')})...`;
+      console.log(`[SkillSwap Proxy] ${bootStage}`);
+      await runCommandAsync(
+        'bash',
+        ['-lc', `apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y ${missingPkgs.join(' ')}`],
+        process.cwd()
+      );
     }
-  );
 
-  springProcess.stdout?.on('data', (chunk: Buffer) => {
-    const text = chunk.toString();
-    process.stdout.write(text);
-    if (text.includes('Started SkillSwapApplication')) {
-      springReady = true;
+    if (!fs.existsSync(JAR_PATH)) {
+      bootStage = 'Building SkillSwap Spring Boot package (Maven)...';
+      console.log(`[SkillSwap Proxy] ${bootStage}`);
+      await runCommandAsync('mvn', ['-f', 'skillswap/pom.xml', '-DskipTests', 'package'], process.cwd());
     }
-  });
 
-  springProcess.stderr?.on('data', (chunk: Buffer) => {
-    process.stderr.write(chunk.toString());
-  });
+    bootStage = 'Starting Java Spring Boot server on port ' + SPRING_PORT + '...';
+    await cleanupExistingSpringBoot();
+    console.log('[SkillSwap Proxy]', bootStage);
 
-  springProcess.on('exit', (code) => {
-    console.log('[SkillSwap Proxy] Spring Boot exited with code', code);
-    springReady = false;
-  });
+    springProcess = spawn(
+      'java',
+      ['-Xmx512m', '-jar', JAR_PATH, `--server.port=${SPRING_PORT}`],
+      {
+        cwd: SKILLSWAP_DIR,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      }
+    );
+
+    springProcess.on('error', (err) => {
+      console.error('[SkillSwap Proxy] Failed to launch Java process:', err.message);
+      bootError = err.message;
+      springReady = false;
+    });
+
+    springProcess.stdout?.on('data', (chunk: Buffer) => {
+      const text = chunk.toString();
+      process.stdout.write(text);
+      if (text.includes('Started SkillSwapApplication')) {
+        springReady = true;
+        bootStage = 'Ready';
+      }
+    });
+
+    springProcess.stderr?.on('data', (chunk: Buffer) => {
+      process.stderr.write(chunk.toString());
+    });
+
+    springProcess.on('exit', (code) => {
+      console.log('[SkillSwap Proxy] Spring Boot exited with code', code);
+      springReady = false;
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[SkillSwap Proxy] Startup bootstrap error:', message);
+    bootError = message;
+  }
 }
 
 function detectHttps(req: http.IncomingMessage): boolean {
@@ -148,17 +215,23 @@ const server = http.createServer((req, res) => {
   proxyReq.on('error', () => {
     if (!res.headersSent) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      const rawDetail = bootError ? `Error: ${bootError}` : bootStage;
+      const statusDetail = rawDetail
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
       res.end(`<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="refresh" content="2" />
+  <meta http-equiv="refresh" content="3" />
   <title>Starting SkillSwap...</title>
   <style>
     body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
       background:#141519; color:#fff; font-family:system-ui,-apple-system,sans-serif; }
     .card { background:#202127; border:1px solid rgba(255,255,255,0.08); border-radius:16px;
-      padding:28px 32px; text-align:center; max-width:420px; }
+      padding:28px 32px; text-align:center; max-width:440px; }
     .tag { display:inline-block; background:rgba(255,90,121,0.16); color:#ff5a79;
       padding:4px 12px; border-radius:6px; font-size:12px; font-weight:600; margin-bottom:12px; }
   </style>
@@ -167,7 +240,7 @@ const server = http.createServer((req, res) => {
   <div class="card">
     <div class="tag">Spring Boot + Thymeleaf + H2</div>
     <h2 style="margin:0 0 8px;font-size:20px;">Starting SkillSwap...</h2>
-    <p style="margin:0;color:#9ca3af;font-size:14px;">Embedded Tomcat is initializing. This page refreshes automatically.</p>
+    <p style="margin:0;color:#9ca3af;font-size:14px;">${statusDetail}</p>
   </div>
 </body>
 </html>`);
@@ -177,10 +250,9 @@ const server = http.createServer((req, res) => {
   req.pipe(proxyReq);
 });
 
-startSpringBoot();
-
 server.listen(PUBLIC_PORT, '0.0.0.0', () => {
   console.log(`[SkillSwap Proxy] Listening on http://0.0.0.0:${PUBLIC_PORT} -> Spring Boot :${SPRING_PORT} (ready=${springReady})`);
+  void ensureAndStartSpringBoot();
 });
 
 function shutdown() {
